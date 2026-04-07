@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aira — 11/4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg1: #0f0a18;
+      --bg2: #1a1030;
+      --bg3: #120d20;
+      --text: #f8f4ff;
+      --muted: rgba(248,244,255,0.76);
+      --line: rgba(255,255,255,0.10);
+      --glass: rgba(255,255,255,0.08);
+      --glass-2: rgba(255,255,255,0.05);
+      --lilac: #cda8ff;
+      --lavender: #eadcff;
+      --pink: #ffd9f3;
+      --shadow: 0 18px 50px rgba(0,0,0,0.34);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(205,168,255,0.18), transparent 24%),
+        radial-gradient(circle at 90% 15%, rgba(255,217,243,0.10), transparent 22%),
+        radial-gradient(circle at 80% 80%, rgba(205,168,255,0.10), transparent 20%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+      overflow-x: hidden;
+    }
+
+    body.locked { overflow: hidden; }
+
+    .fx, .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .fx { z-index: 1; }
+    .stars { z-index: 0; }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 0 8px rgba(255,255,255,0.7);
+      animation: twinkle 3s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%,100% { opacity: 0.18; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+    .heart, .spark {
+      position: absolute;
+      opacity: 0;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }
+
+    .heart {
+      color: rgba(255,217,243,0.9);
+      animation-name: driftUp;
+      font-size: 14px;
+    }
+
+    .spark {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 0 12px rgba(255,255,255,0.75);
+      animation-name: driftUp;
+    }
+
+    @keyframes driftUp {
+      0% { transform: translateY(108vh) scale(0.7); opacity: 0; }
+      12% { opacity: 0.95; }
+      100% { transform: translateY(-12vh) scale(1.2); opacity: 0; }
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top, rgba(205,168,255,0.15), transparent 30%),
+        linear-gradient(180deg, rgba(15,10,24,0.95), rgba(15,10,24,0.98));
+      transition: opacity .7s ease, visibility .7s ease, transform .7s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.02);
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.05));
+      backdrop-filter: blur(14px);
+      border-radius: 34px;
+      box-shadow: var(--shadow);
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent 40%, rgba(205,168,255,0.05));
+      pointer-events: none;
+    }
+
+    .tiny {
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(248,244,255,0.58);
+      font-size: .78rem;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .script {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.6rem;
+      color: var(--lavender);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 2.15rem;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .title span { color: var(--lilac); }
+
+    .desc {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: .97rem;
+      max-width: 300px;
+      margin: 0 auto 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn, .ghost-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease, opacity .25s ease;
+      position: relative;
+      z-index: 2;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .btn {
+      color: #1a1328;
+      background: linear-gradient(135deg, #f8efff, #cda8ff);
+      box-shadow: 0 12px 26px rgba(205,168,255,0.28);
+    }
+
+    .ghost-btn {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn:hover, .ghost-btn:hover,
+    .btn:active, .ghost-btn:active { transform: translateY(-2px); }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .count-box {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 22px;
+      padding: 13px 8px;
+    }
+
+    .count-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--lavender);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .count-label {
+      color: rgba(248,244,255,0.62);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .72rem;
+    }
+
+    .note {
+      color: rgba(248,244,255,0.7);
+      line-height: 1.7;
+      font-size: .86rem;
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .main {
+      position: relative;
+      z-index: 3;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .main.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      backdrop-filter: blur(12px);
+      border-radius: 30px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      margin-top: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 45%, rgba(205,168,255,0.04));
+      pointer-events: none;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0;
+    }
+
+    .hero-card {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .typewriter {
+      min-height: 56px;
+      max-width: 300px;
+      margin: 0 auto 18px;
+      color: var(--lavender);
+      line-height: 1.75;
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 1px;
+      height: 1.05em;
+      margin-left: 3px;
+      background: var(--lavender);
+      vertical-align: -2px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%,49% { opacity: 1; }
+      50%,100% { opacity: 0; }
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden-box {
+      margin-top: 16px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: all .6s ease;
+      color: var(--lavender);
+      line-height: 1.8;
+      font-size: .96rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden-box.show {
+      max-height: 220px;
+      opacity: 1;
+    }
+
+    .divider {
+      width: 70px;
+      height: 2px;
+      margin: 20px auto;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(205,168,255,0.9), transparent);
+    }
+
+    .section-card p {
+      color: rgba(248,244,255,0.9);
+      line-height: 1.9;
+      font-size: .97rem;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    .gallery {
+      display: grid;
+      gap: 14px;
+    }
+
+    .polaroid {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 26px;
+      padding: 10px;
+      position: relative;
+      transform: rotate(-1deg);
+      transition: transform .35s ease, box-shadow .35s ease;
+    }
+
+    .polaroid:nth-child(2) { transform: rotate(1deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-3px);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.22);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      display: block;
+      border-radius: 18px;
+    }
+
+    .tape-left, .tape-right {
+      position: absolute;
+      top: 4px;
+      width: 66px;
+      height: 16px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 4px;
+      backdrop-filter: blur(2px);
+      z-index: 2;
+    }
+
+    .tape-left { left: 18px; transform: rotate(-8deg); }
+    .tape-right { right: 18px; transform: rotate(8deg); }
+
+    .caption {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      background: rgba(15,10,24,0.55);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .83rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .music-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.10);
+      color: var(--text);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .music-fab.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .music-fab:hover, .music-fab:active { transform: translateY(-2px) scale(1.03); }
+
+    .footer-note {
+      text-align: center;
+      font-size: .82rem;
+      color: rgba(248,244,255,0.58);
+      margin-top: 18px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: all .8s ease;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="stars" id="stars"></div>
+  <div class="fx" id="fx"></div>
+
+  <audio id="bgMusic" loop>
+    <source src="blue.mp3" type="audio/mpeg">
+  </audio>
+
+  <section class="screen" id="introScreen">
+    <div class="panel">
+      <div class="tiny">a new surprise</div>
+      <div class="script">for aira</div>
+      <div class="title">this one is for <span>11/4</span></div>
+      <p class="desc">A softer night sky, a prettier lilac glow, and a page made again — but this time with a whole new feeling.</p>
+      <button class="btn" type="button" onclick="startExperience()">Begin the surprise ✨</button>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="countdownScreen">
+    <div class="panel">
+      <div class="tiny">not yet, pretty girl</div>
+      <div class="script">almost time</div>
+      <div class="title">your page opens on <span>11/4</span></div>
+      <p class="desc">Stay here for a bit. Let the song and the stars keep you company until the moment arrives.</p>
+
+      <div class="countdown-grid">
+        <div class="count-box"><div class="count-num" id="days">00</div><div class="count-label">Days</div></div>
+        <div class="count-box"><div class="count-num" id="hours">00</div><div class="count-label">Hours</div></div>
+        <div class="count-box"><div class="count-num" id="minutes">00</div><div class="count-label">Min</div></div>
+        <div class="count-box"><div class="count-num" id="seconds">00</div><div class="count-label">Sec</div></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="ghost-btn" id="countMusicBtn" type="button">Play our song</button>
+      </div>
+      <p class="note" id="countNote">Counting down to a page made with love, lilac, and a little extra effort.</p>
+    </div>
+  </section>
+
+  <button class="music-fab" id="musicFab" type="button" aria-label="Toggle music">♪</button>
+
+  <main class="main" id="mainPage">
+    <section class="section-card hero">
+      <div class="hero-card">
+        <div class="script">happy birthday</div>
+        <div class="title">Nurul <span>Nuwairah</span> 🤍</div>
+        <p class="desc">This page is not the same one you saw before. This one was remade just for your day — properly, fully, and with more heart.</p>
+
+        <div class="typewriter" id="typewriter"></div>
+
+        <div class="btn-row">
+          <button class="btn" type="button" onclick="toggleMessage('heroSecret')">Tap me</button>
+          <button class="ghost-btn" id="mainMusicBtn" type="button">Pause our song</button>
+        </div>
+
+        <div class="hidden-box" id="heroSecret">You still have one of the softest places in my heart, Aira.</div>
+      </div>
+    </section>
+
+    <section class="section-card reveal">
+      <p>Dear Aira,</p>
+      <p>I wanted to make this one differently. Not rushed, not half-right, not something that slipped too early. I wanted this version to feel more special — like it actually arrived the way it was meant to.</p>
+      <p>So here it is. A new page. A better page. Still for the same girl.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section-card reveal">
+      <div class="gallery">
+        <div class="polaroid">
+          <div class="tape-left"></div>
+          <div class="tape-right"></div>
+          <img src="aira.jpeg" alt="Aira">
+          <div class="caption">the pretty birthday girl ✨</div>
+        </div>
+        <div class="polaroid">
+          <div class="tape-left"></div>
+          <div class="tape-right"></div>
+          <img src="us.jpeg" alt="Us">
+          <div class="caption">a moment I still like a lot 🤍</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section-card reveal">
+      <p>I know life doesn’t always come soft. Hearts get tired, days get messy, and sometimes even good things don’t arrive in the prettiest way.</p>
+      <p>But for your birthday, I just want one thing to be clear — you are thought of, you are appreciated, and you are worth effort.</p>
+      <p>Even this little page exists because I wanted your day to have something made only for you.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section-card reveal">
+      <p>I hope 11/4 brings you gentler energy, prettier moments, and a calmer heart. I hope this year lets you smile more honestly and rest more deeply.</p>
+      <p>I hope you keep becoming someone who feels light, loved, and proud of herself.</p>
+      <p>And whenever things feel heavy, I hope love still finds a way to reach you softly.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section-card reveal">
+      <div class="script" style="font-size: 2.2rem; margin-bottom: 8px;">one last thing</div>
+      <p style="text-align:center; margin-bottom: 14px;">There’s still one more thing I wanted you to open.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" onclick="toggleMessage('finalSecret')">Open final note 💜</button>
+      </div>
+      <div class="hidden-box" id="finalSecret">Happy birthday again, Aira. This page may be digital, but every part of it was made while thinking of you. You’ll always be a soft spot to me.</div>
+    </section>
+
+    <p class="footer-note">made again, but prettier this time.</p>
+  </main>
+
+  <script>
+    const TARGET_DATE = '2026-04-11T00:00:00+08:00';
+
+    const introScreen = document.getElementById('introScreen');
+    const countdownScreen = document.getElementById('countdownScreen');
+    const mainPage = document.getElementById('mainPage');
+    const body = document.body;
+    const bgMusic = document.getElementById('bgMusic');
+    const countMusicBtn = document.getElementById('countMusicBtn');
+    const mainMusicBtn = document.getElementById('mainMusicBtn');
+    const musicFab = document.getElementById('musicFab');
+    const countNote = document.getElementById('countNote');
+    const typewriter = document.getElementById('typewriter');
+
+    const typeText = 'For Nurul Nuwairah — the girl who looks right in lilac, under the stars, and somewhere inside my heart.';
+
+    let isPlaying = false;
+    let countdownInterval = null;
+    let typeIndex = 0;
+    let typeStarted = false;
+
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    async function playMusic() {
+      try {
+        bgMusic.volume = 0.35;
+        await bgMusic.play();
+        isPlaying = true;
+        countMusicBtn.textContent = 'Pause our song';
+        mainMusicBtn.textContent = 'Pause our song';
+        musicFab.textContent = '♫';
+      } catch (e) {
+        isPlaying = false;
+        countMusicBtn.textContent = 'Play our song';
+        mainMusicBtn.textContent = 'Play our song';
+        musicFab.textContent = '♪';
+      }
+    }
+
+    function pauseMusic() {
+      bgMusic.pause();
+      isPlaying = false;
+      countMusicBtn.textContent = 'Play our song';
+      mainMusicBtn.textContent = 'Play our song';
+      musicFab.textContent = '♪';
+    }
+
+    function toggleMusic() {
+      if (isPlaying) pauseMusic();
+      else playMusic();
+    }
+
+    countMusicBtn.addEventListener('click', toggleMusic);
+    mainMusicBtn.addEventListener('click', toggleMusic);
+    musicFab.addEventListener('click', toggleMusic);
+
+    function hideScreen(el) {
+      el.classList.add('hidden');
+    }
+
+    function showScreen(el) {
+      el.classList.remove('hidden');
+    }
+
+    function startExperience() {
+      playMusic();
+      hideScreen(introScreen);
+
+      setTimeout(() => {
+        const now = new Date().getTime();
+        const target = new Date(TARGET_DATE).getTime();
+
+        if (now < target) {
+          showScreen(countdownScreen);
+          updateCountdown();
+          if (countdownInterval) clearInterval(countdownInterval);
+          countdownInterval = setInterval(updateCountdown, 1000);
+        } else {
+          revealMain();
+        }
+      }, 650);
+    }
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const target = new Date(TARGET_DATE).getTime();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        countNote.textContent = 'It is time. Opening your page now ✨';
+        setTimeout(revealMain, 800);
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = pad(days);
+      document.getElementById('hours').textContent = pad(hours);
+      document.getElementById('minutes').textContent = pad(minutes);
+      document.getElementById('seconds').textContent = pad(seconds);
+    }
+
+    function revealMain() {
+      hideScreen(introScreen);
+      hideScreen(countdownScreen);
+      mainPage.classList.add('visible');
+      musicFab.classList.add('show');
+      body.classList.remove('locked');
+      confettiBurst();
+      startTypewriter();
+      startRevealObserver();
+    }
+
+    function toggleMessage(id) {
+      document.getElementById(id).classList.toggle('show');
+    }
+
+    function typeWriter() {
+      if (typeIndex < typeText.length) {
+        typewriter.innerHTML = typeText.slice(0, typeIndex + 1) + '<span class="cursor"></span>';
+        typeIndex++;
+        setTimeout(typeWriter, 36);
+      } else {
+        typewriter.innerHTML = typeText + '<span class="cursor"></span>';
+      }
+    }
+
+    function startTypewriter() {
+      if (typeStarted) return;
+      typeStarted = true;
+      typeWriter();
+    }
+
+    function startRevealObserver() {
+      const items = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('show');
+        });
+      }, { threshold: 0.16 });
+
+      items.forEach(item => observer.observe(item));
+    }
+
+    function confettiBurst() {
+      const fx = document.getElementById('fx');
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement('div');
+        p.className = 'spark';
+        p.style.left = (35 + Math.random() * 30) + 'vw';
+        p.style.top = '42vh';
+        p.style.width = (4 + Math.random() * 4) + 'px';
+        p.style.height = p.style.width;
+        p.style.animationDuration = (2 + Math.random() * 1.2) + 's';
+        p.style.animationDelay = '0s';
+        p.style.background = Math.random() > 0.5 ? 'rgba(205,168,255,0.95)' : 'rgba(255,217,243,0.95)';
+        fx.appendChild(p);
+        setTimeout(() => p.remove(), 2400);
+      }
+    }
+
+    function createFX() {
+      const fx = document.getElementById('fx');
+      const stars = document.getElementById('stars');
+
+      for (let i = 0; i < 40; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = Math.random() * 100 + 'vh';
+        s.style.animationDelay = (Math.random() * 3) + 's';
+        s.style.animationDuration = (2 + Math.random() * 3) + 's';
+        stars.appendChild(s);
+      }
+
+      for (let i = 0; i < 18; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = '❤';
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.animationDuration = (11 + Math.random() * 10) + 's';
+        h.style.animationDelay = (Math.random() * 10) + 's';
+        h.style.fontSize = (10 + Math.random() * 10) + 'px';
+        fx.appendChild(h);
+      }
+
+      for (let i = 0; i < 26; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'spark';
+        sp.style.left = Math.random() * 100 + 'vw';
+        sp.style.animationDuration = (8 + Math.random() * 9) + 's';
+        sp.style.animationDelay = (Math.random() * 9) + 's';
+        fx.appendChild(sp);
+      }
+    }
+
+    createFX();
+  </script>
+</body>
+</html>
